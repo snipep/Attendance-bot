@@ -14,7 +14,7 @@ This project eliminates the repetitive task of logging into greytHR to mark atte
 *   **Smart Detection:** Automatically handles "Happy Birthday" popups or announcements that block buttons.
 *   **Universal Button Search:** Dynamically finds "Sign In", "Sign Out", or "Web Punch" buttons regardless of HTML changes.
 *   **Secure:** Credentials are stored in encrypted Repository Secrets, never in the code.
-*   **Scheduled:** Pre-configured for standard office hours (e.g., 10:00 AM & 7:30 PM IST).
+*   **Scheduled:** Pre-configured for standard office hours (9:30 AM & 8:00 PM IST).
 
 ---
 
@@ -26,6 +26,7 @@ Attendance-bot/
 │   └── workflows/
 │       └── attendance.yml   # The schedule configuration
 ├── greytHR_punch.py         # The main automation script
+├── requirements.txt         # Pinned dependencies
 └── README.md                # Documentation
 ```
 
@@ -49,54 +50,10 @@ Attendance-bot/
 | `GREYTHR_USER` | `Your Employee ID` |
 | `GREYTHR_PASS` | `Your Password` |
 
-### Step 3: Set the Schedule (GitHub Actions)
-1.  In your repository, click **Add file** > **Create new file**.
-2.  Name the file exactly: `.github/workflows/attendance.yml`
-3.  Paste the following configuration:
+### Step 3: Check the Schedule
+The schedule is in `.github/workflows/attendance.yml`. By default it runs Monday to Friday at 9:30 AM IST (04:00 UTC) and 8:00 PM IST (14:30 UTC). GitHub can start scheduled runs several minutes late.
 
-```yaml
-name: GreytHR Auto Punch
-
-on:
-  schedule:
-    # ⚠️ TIMEZONE NOTE: GitHub uses UTC time. 
-    # IST is UTC + 5:30.
-    
-    # Morning Punch: 9:30 AM IST (04:00 UTC) - Mon to Fri
-    - cron: '00 4 * * 1-5'
-    
-    # Evening Punch: 08:00 PM IST (14:30 UTC) - Mon to Fri
-    - cron: '30 14 * * 1-5'
-
-  # Allows manual trigger from Actions tab for testing
-  workflow_dispatch:
-
-jobs:
-  punch-attendance:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v3
-
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: '3.9'
-
-      - name: Install Dependencies
-        run: |
-          pip install selenium webdriver-manager
-
-      - name: Run Punch Script
-        env:
-          GREYTHR_URL: ${{ secrets.GREYTHR_URL }}
-          GREYTHR_USER: ${{ secrets.GREYTHR_USER }}
-          GREYTHR_PASS: ${{ secrets.GREYTHR_PASS }}
-        run: python greytHR_punch.py
-```
-
-4.  Commit the file. The automation is now live!
+If the workflow is disabled, enable it from the **Actions** tab.
 
 ---
 
@@ -120,7 +77,7 @@ You don't have to wait for the schedule to see if it works.
 1.  Go to the **Actions** tab in your repository.
 2.  Click **GreytHR Auto Punch** on the left sidebar.
 3.  Click the **Run workflow** button (blue button on the right).
-4.  Wait ~1 minute. If it shows a Green Checkmark (✅), it worked!
+4.  Wait ~1 minute. A red cross (❌) means the punch failed. Check greytHR as well the first few times.
 
 ---
 

@@ -45,8 +45,8 @@ def punch_attendance():
             for btn in close_buttons:
                 if btn.is_displayed():
                     driver.execute_script("arguments[0].click();", btn)
-        except:
-            pass 
+        except Exception:
+            pass
 
         print("4. Searching for Punch Button...")
         # Universal Search
@@ -70,6 +70,7 @@ def punch_attendance():
 
     except Exception as e:
         print(f"ERROR: {e}")
+        raise  # fail the workflow run instead of reporting success
         # Print page source if error helps debugging
         # print(driver.page_source) 
 
